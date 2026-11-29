@@ -1,11 +1,3 @@
-"""
-BreatheWise AI - Google ADK Agent Definition
-===========================================
-Defines the primary BreatheWise conversational assistant agent with Google ADK,
-incorporating local tools for real-time air quality, exercise window forecasting,
-physiological exposure modeling, and GoogleSearchTool for questions beyond local scope.
-"""
-
 import os
 import sys
 from pathlib import Path
@@ -123,12 +115,30 @@ async def run_adk_chat(
         tools_invoked: List[str] = []
 
         session_id = f"session_{location_name.lower().replace(' ', '_')}"
+        
+        # Ensure session exists in the session service before running
+        try:
+            existing = await _session_service.get_session(
+                app_name="breathewise", user_id="breathewise_user", session_id=session_id
+            )
+        except Exception:
+            existing = None
+
+        if not existing:
+            try:
+                await _session_service.create_session(
+                    app_name="breathewise", user_id="breathewise_user", session_id=session_id
+                )
+            except Exception as se:
+                logger.debug(f"Session creation notice: {se}")
+
         async for event in runner.run_async(
             user_id="breathewise_user",
             session_id=session_id,
             new_message=content,
         ):
-            if event.content and event.content.parts:
+            # Only collect responses from the model/tools, not the user's own prompt
+            if getattr(event, "author", "") != "user" and event.content and event.content.parts:
                 for part in event.content.parts:
                     if part.text:
                         collected_text.append(part.text)
