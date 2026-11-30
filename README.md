@@ -42,11 +42,15 @@ Instead of drawing geometric polygons across city blocks, BreatheWise AI compute
 2. Computes directional cardinal waypoints around parks and quiet residential avenues.
 3. Queries the **OSRM** walking routing engine (`/route/v1/walking/...`) to generate 150–250+ turn-by-turn road vertices tracing real sidewalks and pedestrian paths back to the origin.
 
-### D. Grounded LangGraph Agentic Architecture
-The conversational assistant (`/assistant`) uses a compiled **LangGraph `StateGraph`**:
-- **`retrieve_rag` Node:** Semantic vector search against verified documentation from WHO 2021, CPCB NAQI, US EPA, and NIOSH.
-- **`execute_tools` Node:** Dispatches real-time tools based on user intent (`tool_get_current_aqi`, `tool_get_exercise_windows`, `tool_estimate_exposure`).
-- **`synthesize_response` Node:** Injects active user location context and tool outputs into **Groq LLM (`llama-3.3-70b-versatile`)** with strict factual guardrails and structured citation cards.
+### D. Agentic Architecture (Google ADK & Groq LPU)
+The conversational assistant (`/assistant`) uses the **Google Agent Development Kit (ADK)** with high-speed **Groq LPU inference**:
+- **Agent Orchestration:** Powered by Google ADK's `Agent` and `Runner` session lifecycle, managing asynchronous tool execution and multi-turn conversational context.
+- **LiteLlm Multi-Provider Integration:** Configured with `LiteLlm(model="groq/qwen/qwen3.8-27b")` from `google.adk.models.lite_llm` to achieve sub-second generation latencies without capacity bottlenecks.
+- **Dynamic Tool Calling:** The agent autonomously calls specialized Python tools based on user queries:
+  - `get_current_air_quality`: Real-time AQI, PM2.5, PM10, temperature, and wind speed.
+  - `get_best_exercise_windows`: 24-hour diurnal forecasting and safe outdoor workout windows.
+  - `calculate_inhaled_dose`: MET-based respiratory intake estimation.
+  - `search_who_guidelines`: Authoritative WHO 2021 global air quality benchmarks and risk advisories.
 
 ---
 
@@ -60,7 +64,7 @@ flowchart TD
         UI --> Dash["/dashboard (Live AQI & Map)"]
         UI --> Routes["/routes (Jogging Loops & OSRM)"]
         UI --> BestTime["/best-time (24h Inversion Analysis)"]
-        UI --> Chat["/assistant (LangGraph AI Chat)"]
+        UI --> Chat["/assistant (Google ADK & Groq Chat)"]
         UI --> Indoor["/indoor (HEPA Clean Air Guide)"]
         UI --> Activity["/activity (Avoided Emissions)"]
     end
@@ -70,9 +74,8 @@ flowchart TD
         API --> OM[Open-Meteo Air Quality & Weather Ingestion]
         API --> OAQ[OpenAQ v3 Ground Station Fallback]
         API --> OSRM[OSRM Street-Snapped Walking Engine]
-        API --> RAG[Environmental RAG Knowledge Base]
-        API --> LG[LangGraph StateGraph Workflow]
-        LG --> Groq[Groq Llama-3.3-70b Inference]
+        API --> ADK[Google ADK Runner & InMemorySessionService]
+        ADK --> Groq[Groq LPU Inference via LiteLlm (qwen3.8-27b)]
     end
     
     subgraph Data & Storage
@@ -105,7 +108,7 @@ flowchart TD
 |---|---|
 | **Frontend** | Next.js 14 (App Router), React, TypeScript, Tailwind CSS, Lucide Icons, MapLibre GL JS |
 | **Backend** | Python 3.11, FastAPI, Pydantic v2, SQLAlchemy, Uvicorn, Cachetools |
-| **AI & Orchestration** | LangGraph (`StateGraph`), Groq API (`llama-3.3-70b-versatile`), Environmental RAG |
+| **AI & Orchestration** | Google Agent Development Kit (`google-adk`), Groq LPU (`LiteLlm` / `qwen/qwen3.8-27b`), WHO 2021 Guidance Tools |
 | **Geospatial & Routing** | OpenStreetMap (OSM), Open Source Routing Machine (OSRM demo API), Photon Geocoder |
 | **Environmental Ingestion** | Open-Meteo Air Quality & Weather API (open access), OpenAQ v3 API |
 | **Database** | Render PostgreSQL (with automatic local SQLite resilient fallback) |
