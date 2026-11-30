@@ -171,27 +171,33 @@ export function getStoredActiveLocation(): ActiveLocationContext {
     };
   }
 
-  // 1. Check if user selected a specific route planner starting location
-  try {
-    const rawLoc = localStorage.getItem(ACTIVE_ROUTE_STORAGE_KEY);
-    if (rawLoc) {
-      const parsed = JSON.parse(rawLoc);
-      if (parsed && parsed.coords && Array.isArray(parsed.coords)) {
-        return {
-          name: parsed.name || DEFAULT_ANCHOR_CITY,
-          city: parsed.city || parsed.name?.split(':')[0] || DEFAULT_ANCHOR_CITY,
-          lat: Number(parsed.coords[0]),
-          lon: Number(parsed.coords[1]),
-        };
-      }
-    }
-  } catch (e) {
-    // Fall through to profile check
-  }
-
-  // 2. Check user's saved profile city
+  // 1. Check user's saved profile city (Dashboard selection is SSOT)
   const profile = getStoredProfile();
-  if (profile.default_city) {
+  if (profile.default_city && profile.default_lat && profile.default_lon) {
+    // Check if there is an active route specifically matching this city
+    try {
+      const rawLoc = localStorage.getItem(ACTIVE_ROUTE_STORAGE_KEY);
+      if (rawLoc) {
+        const parsed = JSON.parse(rawLoc);
+        if (
+          parsed &&
+          parsed.coords &&
+          Array.isArray(parsed.coords) &&
+          parsed.city &&
+          parsed.city.toLowerCase() === profile.default_city.toLowerCase()
+        ) {
+          return {
+            name: parsed.name,
+            city: parsed.city,
+            lat: Number(parsed.coords[0]),
+            lon: Number(parsed.coords[1]),
+          };
+        }
+      }
+    } catch (e) {
+      // Fall through to profile default
+    }
+
     return {
       name: profile.default_city,
       city: profile.default_city,
@@ -200,7 +206,7 @@ export function getStoredActiveLocation(): ActiveLocationContext {
     };
   }
 
-  // 3. Fallback to default anchor
+  // 2. Fallback to default anchor
   return {
     name: DEFAULT_ANCHOR_CITY,
     city: DEFAULT_ANCHOR_CITY,

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { LiveAirQuality, HourlyForecast, UserProfile } from '@/lib/types';
 import { fetchLiveAirQuality, fetchAirQualityForecast, DEFAULT_USER_PROFILE } from '@/lib/api';
 import { resolveCityCoordinates } from '@/lib/cities';
-import { getStoredProfile } from '@/lib/profile';
+import { getStoredProfile, saveStoredProfile, ACTIVE_ROUTE_STORAGE_KEY } from '@/lib/profile';
 import { CityPreset, CITY_PRESETS } from '@/types/dashboard';
 
 export function useDashboardData() {
@@ -52,6 +52,16 @@ export function useDashboardData() {
 
   const handleCityChange = (city: CityPreset) => {
     setSelectedCity(city);
+    saveStoredProfile({
+      default_city: city.name,
+      default_lat: city.lat,
+      default_lon: city.lon,
+    });
+    try {
+      localStorage.removeItem(ACTIVE_ROUTE_STORAGE_KEY);
+    } catch (e) {
+      // Non-blocking cleanup
+    }
   };
 
   const handleRefresh = () => {
@@ -71,6 +81,16 @@ export function useDashboardData() {
           lat: resolved.lat,
           lon: resolved.lon,
         });
+        saveStoredProfile({
+          default_city: resolved.name,
+          default_lat: resolved.lat,
+          default_lon: resolved.lon,
+        });
+        try {
+          localStorage.removeItem(ACTIVE_ROUTE_STORAGE_KEY);
+        } catch (e) {
+          // Non-blocking cleanup
+        }
         setCityInput('');
       } else {
         alert(`Could not find coordinates for "${cityInput}". Please check spelling.`);
@@ -84,12 +104,24 @@ export function useDashboardData() {
     if (typeof window !== 'undefined' && 'geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
+          const lat = parseFloat(pos.coords.latitude.toFixed(4));
+          const lon = parseFloat(pos.coords.longitude.toFixed(4));
           const custom: CityPreset = {
             name: 'Device GPS Location',
-            lat: parseFloat(pos.coords.latitude.toFixed(4)),
-            lon: parseFloat(pos.coords.longitude.toFixed(4)),
+            lat,
+            lon,
           };
           setSelectedCity(custom);
+          saveStoredProfile({
+            default_city: 'Device GPS Location',
+            default_lat: lat,
+            default_lon: lon,
+          });
+          try {
+            localStorage.removeItem(ACTIVE_ROUTE_STORAGE_KEY);
+          } catch (e) {
+            // Non-blocking cleanup
+          }
         },
         () => alert('Unable to retrieve device GPS coordinates.')
       );
