@@ -1,6 +1,6 @@
 # BreatheWise AI — Pollution-Aware Fitness & Mobility Assistant
 
-> **A production-ready environmental health and urban mobility web application designed for city dwellers navigating air pollution.** BreatheWise AI empowers urban residents to plan outdoor fitness, minimize inhaled particulate dosage, find tree-canopied jogging routes, and make scientifically grounded health decisions.
+> **An environmental health and urban mobility web application designed for city dwellers navigating air pollution.** BreatheWise AI empowers urban residents to plan outdoor fitness, minimize inhaled particulate dosage, find tree-canopied jogging routes, and make scientifically grounded health decisions.
 
 ## 🎯 1. Chosen Vertical
 
