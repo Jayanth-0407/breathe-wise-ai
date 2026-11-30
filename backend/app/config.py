@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     GROQ_MODEL: str = "qwen/qwen3.8-27b"
     
     GOOGLE_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-3.5-flash"
+    GEMINI_MODEL: str = "gemini-3.8-flash"
     
     # External APIs
     OPENMETEO_BASE_URL: str = "https://air-quality-api.open-meteo.com/v1/air-quality"

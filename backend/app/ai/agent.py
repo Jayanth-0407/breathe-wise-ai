@@ -47,7 +47,7 @@ SAFETY & GUARDRAILS:
 # Primary ADK agent instance for 'adk web' / CLI
 root_agent = Agent(
     name="breathewise_assistant",
-    model=os.environ.get("GEMINI_MODEL") or settings.GEMINI_MODEL or "gemini-3.5-flash",
+    model=os.environ.get("GEMINI_MODEL") or settings.GEMINI_MODEL or "gemini-3.8-flash",
     description="Pollution-aware fitness, health, and clean mobility AI assistant.",
     instruction=BREATHEWISE_INSTRUCTIONS,
     tools=[
@@ -151,7 +151,7 @@ async def run_adk_chat(
 
         citations = [
             Citation(
-                title=f"Google ADK ({settings.GEMINI_MODEL or 'gemini-3.5-flash'})",
+                title=f"Google ADK ({settings.GEMINI_MODEL or 'gemini-3.8-flash'})",
                 source="Google Gemini + Open-Meteo Environmental Network",
                 snippet=f"Grounded real-time analysis for {location_name}.",
             )
@@ -168,6 +168,6 @@ async def run_adk_chat(
             ],
         )
     except Exception as e:
-        logger.warning(f"ADK Agent execution warning: {e}. Executing resilient fallback.")
+        logger.error(f"ADK Agent execution error: {e}", exc_info=True)
         return None
 

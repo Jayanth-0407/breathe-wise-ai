@@ -28,7 +28,7 @@ export default function AssistantPage() {
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-forest-100 text-forest-800 text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5 text-forest-600" />
-              LangGraph & Groq Intelligence
+              Google ADK & Gemini Intelligence
             </div>
             <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
               Environmental Health Assistant
