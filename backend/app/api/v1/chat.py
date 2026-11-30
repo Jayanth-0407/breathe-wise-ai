@@ -23,11 +23,11 @@ async def chat_with_agent(req: ChatRequest):
     if adk_response:
         return adk_response
 
-    # Graceful notice if Google Gemini API service is temporarily unreachable
+    # Graceful notice if AI model service is temporarily unreachable
     return ChatResponse(
         response=(
-            f"I'm temporarily unable to reach the Google Gemini service to process your message. "
-            f"Please verify your GOOGLE_API_KEY and network connection, then try again in a few moments."
+            f"I'm temporarily unable to reach the AI service to process your message. "
+            f"Please verify your API key and network connection, then try again in a few moments."
         ),
         citations=[],
         tools_used=[],

@@ -15,12 +15,16 @@ except Exception:
 
 from app.config import settings
 
-# Ensure Google API Key is visible to ADK
+# Ensure API Keys are visible to environment
 if settings.GOOGLE_API_KEY and not os.environ.get("GOOGLE_API_KEY"):
     os.environ["GOOGLE_API_KEY"] = settings.GOOGLE_API_KEY
 
+groq_api_key = os.environ.get("GROQ_API_KEY") or getattr(settings, "GROQ_API_KEY", "")
+if groq_api_key and not os.environ.get("GROQ_API_KEY"):
+    os.environ["GROQ_API_KEY"] = groq_api_key
+
 from google.adk.agents.llm_agent import Agent
-from google.adk.tools.google_search_tool import GoogleSearchTool
+from google.adk.models.lite_llm import LiteLlm
 from app.ai.tools import (
     get_current_air_quality,
     get_best_exercise_windows,
@@ -35,23 +39,25 @@ YOUR CAPABILITIES & TOOLS:
 2. get_best_exercise_windows: Use this tool when users ask when to jog, run, or cycle, or need safe outdoor workout schedules over the next 24 hours.
 3. calculate_inhaled_dose: Use this tool when users ask about pollution intake, lung exposure, or health damage from exercising outdoors.
 4. search_who_guidelines: Use this tool to retrieve local authoritative WHO 2021 air quality benchmarks and standards.
-5. google_search: For any question about current events, government notifications, live news, recent policy updates (such as GRAP stages, vehicle restrictions, or emergency advisories), or topics beyond the local air quality scope, YOU MUST ALWAYS invoke google_search to look up the latest live information rather than stating you cannot provide real-time updates.
 
 SAFETY & GUARDRAILS:
-- When asked about live news or government orders, never say you cannot access real-time information—always execute a Google search first.
-- Always cite sources in brackets (e.g. [WHO 2021], [CPCB], [Source: Web]).
+- Always cite sources in brackets (e.g. [WHO 2021], [CPCB], [Source: Open-Meteo]).
 - Never diagnose medical illnesses or make unsupported individual medical claims.
 - If outdoor AQI exceeds 150-200, proactively advise shifting workouts indoors or exercising in HEPA-filtered spaces.
 """
 
+raw_model = os.environ.get("GROQ_MODEL") or getattr(settings, "GROQ_MODEL", "qwen/qwen3.8-27b") or "qwen/qwen3.8-27b"
+groq_model_name = raw_model if raw_model.startswith("groq/") else f"groq/{raw_model}"
+
+llm = LiteLlm(model=groq_model_name, api_key=groq_api_key)
+
 # Primary ADK agent instance for 'adk web' / CLI
 root_agent = Agent(
     name="breathewise_assistant",
-    model=os.environ.get("GEMINI_MODEL") or settings.GEMINI_MODEL or "gemini-3.8-flash",
+    model=llm,
     description="Pollution-aware fitness, health, and clean mobility AI assistant.",
     instruction=BREATHEWISE_INSTRUCTIONS,
     tools=[
-        GoogleSearchTool(bypass_multi_tools_limit=True),
         get_current_air_quality,
         get_best_exercise_windows,
         calculate_inhaled_dose,
@@ -151,8 +157,8 @@ async def run_adk_chat(
 
         citations = [
             Citation(
-                title=f"Google ADK ({settings.GEMINI_MODEL or 'gemini-3.8-flash'})",
-                source="Google Gemini + Open-Meteo Environmental Network",
+                title=f"Google ADK ({raw_model})",
+                source="Groq LPU + Open-Meteo Environmental Network",
                 snippet=f"Grounded real-time analysis for {location_name}.",
             )
         ]
@@ -160,7 +166,7 @@ async def run_adk_chat(
         return ChatResponse(
             response=final_text,
             citations=citations,
-            tools_used=list(set(tools_invoked)) if tools_invoked else ["adk_gemini_agent"],
+            tools_used=list(set(tools_invoked)) if tools_invoked else ["adk_groq_agent"],
             suggested_actions=[
                 "Check today's best exercise window",
                 "Calculate my jogging pollution exposure",
