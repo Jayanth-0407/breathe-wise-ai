@@ -58,7 +58,7 @@ The conversational assistant (`/assistant`) uses the **Google Agent Development 
 
 ```mermaid
 flowchart TD
-    User([Urban Resident]) --> UI[Next.js 14 Frontend App Router]
+    User([Urban Resident]) --> UI["Next.js 14 Frontend App Router"]
     
     subgraph Frontend Pages
         UI --> Dash["/dashboard (Live AQI & Map)"]
@@ -75,7 +75,7 @@ flowchart TD
         API --> OAQ[OpenAQ v3 Ground Station Fallback]
         API --> OSRM[OSRM Street-Snapped Walking Engine]
         API --> ADK[Google ADK Runner & InMemorySessionService]
-        ADK --> Groq[Groq LPU Inference via LiteLlm (qwen3.8-27b)]
+        ADK --> Groq["Groq LPU Inference via LiteLlm (qwen3.8-27b)"]
     end
     
     subgraph Data & Storage
