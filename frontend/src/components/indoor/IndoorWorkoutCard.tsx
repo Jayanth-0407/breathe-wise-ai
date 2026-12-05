@@ -1,8 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
-import { Clock, Fan, ArrowRight } from 'lucide-react';
+import { Clock, Fan } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { IndoorWorkout } from '@/lib/types';
@@ -51,14 +50,11 @@ export function IndoorWorkoutCard({ item }: IndoorWorkoutCardProps) {
         </CardContent>
       </div>
 
-      <div className="p-4 bg-purple-50/40 border-t border-purple-100 rounded-b-xl flex items-center justify-between text-xs">
+      <div className="p-4 bg-purple-50/40 border-t border-purple-100 rounded-b-xl flex items-center text-xs">
         <span className="text-purple-900 font-medium flex items-center gap-1.5">
           <Fan className="w-3.5 h-3.5 text-purple-600" />
           {item.clean_air_tips[0] || 'Run HEPA filtration prior to workout.'}
         </span>
-        <Link href="/activity" className="font-bold text-purple-700 hover:text-purple-800 flex items-center gap-1">
-          Log Session <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
       </div>
     </Card>
   );

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Wind, MapPin, Clock, Home, Activity, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Wind, MapPin, Clock, Home, ShieldCheck, ArrowRight } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 
@@ -76,21 +76,6 @@ export function LandingFeatureGrid() {
             </p>
             <Link href="/indoor" className="inline-flex items-center text-xs font-semibold text-forest-700 hover:text-forest-800 gap-1 pt-2">
               Indoor Alternatives <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:border-forest-300 transition-all">
-          <CardContent className="space-y-4 pt-6">
-            <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700">
-              <Activity className="w-6 h-6" />
-            </div>
-            <h3 className="text-lg font-bold text-slate-900">Activity & Emission Tracking</h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Log daily fitness, monitor estimated inhaled particulate dose, and quantify exact CO2e and localized NOx emissions avoided by active transport.
-            </p>
-            <Link href="/activity" className="inline-flex items-center text-xs font-semibold text-forest-700 hover:text-forest-800 gap-1 pt-2">
-              Track Activity <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </CardContent>
         </Card>

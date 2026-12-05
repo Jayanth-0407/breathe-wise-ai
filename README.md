@@ -66,7 +66,6 @@ flowchart TD
         UI --> BestTime["/best-time (24h Inversion Analysis)"]
         UI --> Chat["/assistant (Google ADK & Groq Chat)"]
         UI --> Indoor["/indoor (HEPA Clean Air Guide)"]
-        UI --> Activity["/activity (Avoided Emissions)"]
     end
     
     subgraph FastAPI Backend & Services

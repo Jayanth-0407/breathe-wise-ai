@@ -8,7 +8,6 @@ import {
   MapPin, 
   Clock, 
   Home, 
-  Activity, 
   Bot, 
   User, 
   Sparkles,
@@ -29,7 +28,6 @@ const navItems: NavItem[] = [
   { name: 'Routes', href: '/routes', icon: MapPin },
   { name: 'Best Time', href: '/best-time', icon: Clock },
   { name: 'Indoor Workouts', href: '/indoor', icon: Home },
-  { name: 'Activity & Impact', href: '/activity', icon: Activity },
   { name: 'AI Assistant', href: '/assistant', icon: Bot },
 ];
 
